@@ -86,6 +86,7 @@ static const char *shellText[] =
 {
 #if SHELL_SHOW_INFO == 1
     [SHELL_TEXT_INFO] =
+	#if 0
         "\r\n"
         " _         _   _                  _          _ _ \r\n"
         "| |    ___| |_| |_ ___ _ __   ___| |__   ___| | |\r\n"
@@ -96,6 +97,20 @@ static const char *shellText[] =
         "Build:       "__DATE__" "__TIME__"\r\n"
         "Version:     "SHELL_VERSION"\r\n"
         "Copyright:   (c) 2020 Letter\r\n",
+	#else
+		"\r\n"
+		" __  __ ___    _    ___      ____    _      ___  \r\n"
+		" \\ \\/ /|_ _|  / \\  / _ \\    | __ )  / \\    / _ \\ \r\n"
+		"  \\  /  | |  / _ \\| | | |   |  _ \\ / _ \\  | | | |\r\n"
+		"  /  \\  | | / ___ \\ |_| |   | |_) / ___ \\ | |_| |\r\n"
+		" /_/\\_\\|___/_/   \\_\\___/    |____/_/   \\_\\ \\___/ \r\n"
+		"\r\n"
+		"\r\n"
+		"Build:        "__DATE__ " " __TIME__"\r\n"
+		"Version:      ""1.0.0""\r\n"
+		"Copyright:    (c) 2026 Xiao Bao\r\n"
+		"\r\n",
+	#endif
 #endif
     [SHELL_TEXT_CMD_TOO_LONG] = 
         "\r\nWarning: Command is too long\r\n",
@@ -164,7 +179,7 @@ static Shell *shellList[SHELL_MAX_NUMBER] = {NULL};
 
 
 static void shellAdd(Shell *shell);
-static void shellWritePrompt(Shell *shell, unsigned char newline);
+void shellWritePrompt(Shell *shell, unsigned char newline);
 static void shellWriteReturnValue(Shell *shell, int value);
 static int shellShowVar(Shell *shell, ShellCommand *command);
 void shellSetUser(Shell *shell, const ShellCommand *user);
@@ -359,7 +374,7 @@ static unsigned short shellWriteCommandDesc(Shell *shell, const char *string)
  * @param newline 新行
  * 
  */
-static void shellWritePrompt(Shell *shell, unsigned char newline)
+void shellWritePrompt(Shell *shell, unsigned char newline)
 {
     if (shell->status.isChecked)
     {
@@ -1252,7 +1267,8 @@ unsigned int shellRunCommand(Shell *shell, ShellCommand *command)
             shellWriteReturnValue(shell, returnValue);
         }
     }
-    else if (command->attr.attrs.type == SHELL_TYPE_CMD_FUNC)
+	// else if (command->attr.attrs.type == SHELL_TYPE_CMD_FUNC)
+    else if (command->attr.attrs.type == SHELL_TYPE_CMD_FUNC || command->attr.attrs.type == SHELL_TYPE_CMD_PARAMS)
     {
         returnValue = shellExtRun(shell,
                                   command,
@@ -1272,6 +1288,13 @@ unsigned int shellRunCommand(Shell *shell, ShellCommand *command)
     {
         shellSetUser(shell, command);
     }
+	// /* 增加传入参数个数和参数列表, 复杂命令, 不固定类型参数 */
+	// else if (command->attr.attrs.type == SHELL_TYPE_CMD_PARAMS)
+	// {
+	// 	int (*func)(int argc, char *argv[]);
+	// 	func = (int (*)(int, char **))command->data.cmd.function;
+	// 	return func(shell->parser.paramCount-1, &(shell->parser.param[1]));
+	// }
     shell->status.isActive = 0;
 
     return returnValue;

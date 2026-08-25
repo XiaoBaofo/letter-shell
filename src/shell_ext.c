@@ -367,7 +367,9 @@ int shellExtParsePara(Shell *shell, char *string, char *type, size_t *result)
             *result = (size_t)shellExtParseChar(string);
             return 0;
         }
-        else if (*string == '-' || (*string >= '0' && *string <= '9'))
+        // else if (*string == '-' || (*string >= '0' && *string <= '9'))
+		/* - 同时承担了“负数”和“命令选项”的语义，必须看第二个字符来区分 */
+		else if ((*string >= '0' && *string <= '9') || (*string == '-' && *(string + 1) >= '0' && *(string + 1) <= '9'))
         {
             *result = shellExtParseNumber(string);
             return 0;
@@ -683,6 +685,16 @@ int shellExtRun(Shell *shell, ShellCommand *command, int argc, char *argv[])
             }
         }
     }
+	/* 增加传入参数个数和参数列表, 复杂命令, 不固定类型参数 */
+	if (command->attr.attrs.type == SHELL_TYPE_CMD_PARAMS)
+	{
+		int (*func)(int paramNum, size_t *params);
+
+		func = (int (*)(int, size_t *))command->data.cmd.function;
+
+		return func(paramNum, params);
+	}
+
     switch (paramNum)
     {
 #if SHELL_PARAMETER_MAX_NUMBER >= 1

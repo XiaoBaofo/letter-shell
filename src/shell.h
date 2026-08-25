@@ -378,6 +378,7 @@
 typedef enum
 {
     SHELL_TYPE_CMD_MAIN = 0,                                    /**< main形式命令 */
+	SHELL_TYPE_CMD_PARAMS,										/**< 参数列表形式命令,函数注册时参数类型为(int, size_t *),argv[i]获取参数值或字符串地址 */
     SHELL_TYPE_CMD_FUNC,                                        /**< C函数形式命令 */
     SHELL_TYPE_VAR_INT,                                         /**< int型变量 */
     SHELL_TYPE_VAR_SHORT,                                       /**< short型变量 */
@@ -534,7 +535,7 @@ void shellHandler(Shell *shell, char data);
 void shellWriteEndLine(Shell *shell, char *buffer, int len);
 void shellTask(void *param);
 int shellRun(Shell *shell, const char *cmd);
-
+void shellWritePrompt(Shell *shell, unsigned char newline);
 
 
 #if SHELL_USING_COMPANION == 1
